@@ -5,14 +5,21 @@
 ### 1. Setup Environment Variables
 
 ```bash
-# Copy the template to root .env
+# Copy the template to docker/ .env
 cp .env.tmpl .env
 ```
 
 Edit `.env` and set your desired `ADMIN_PASSWORD`:
 
 ```
-ADMIN_PASSWORD=your_secure_password
+ADMIN_PASSWORD=
+```
+
+Add Recaptcha for public registration
+
+```
+RECAPTCHA_PUBLIC_KEY=
+RECAPTCHA_PRIVATE_KEY=
 ```
 
 ### 2. Build and Start Docker
