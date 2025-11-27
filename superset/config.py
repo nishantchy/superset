@@ -368,8 +368,8 @@ AUTH_USER_REGISTRATION = True
 # The default user self registration role
 AUTH_USER_REGISTRATION_ROLE = "Public"
 
-RECAPTCHA_PUBLIC_KEY = os.environ.get("RECAPTCHA_PUBLIC_KEY", "")
-RECAPTCHA_PRIVATE_KEY = os.environ.get("RECAPTCHA_PRIVATE_KEY", "")
+RECAPTCHA_PUBLIC_KEY = os.environ.get("RECAPTCHA_PUBLIC_KEY") or None
+RECAPTCHA_PRIVATE_KEY = os.environ.get("RECAPTCHA_PRIVATE_KEY") or None
 # When using LDAP Auth, setup the LDAP server
 # AUTH_LDAP_SERVER = "ldap://ldapserver.new"
 
@@ -1421,16 +1421,25 @@ EXTENSION_STARTUP_LOCK_TIMEOUT = 30  # Timeout in seconds for extension update l
 FLASK_APP_MUTATOR = None
 
 # smtp server configuration
-SMTP_HOST = "localhost"
-SMTP_STARTTLS = True
-SMTP_SSL = False
-SMTP_USER = "superset"
-SMTP_PORT = 25
-SMTP_PASSWORD = "superset"  # noqa: S105
-SMTP_MAIL_FROM = "superset@superset.com"
+SMTP_HOST = os.environ.get("MAIL_SERVER", "localhost")
+SMTP_STARTTLS = os.environ.get("MAIL_USE_TLS", "true").lower() == "true"
+SMTP_SSL = os.environ.get("MAIL_USE_SSL", "false").lower() == "true"
+SMTP_USER = os.environ.get("MAIL_USERNAME", "superset")
+SMTP_PORT = int(os.environ.get("MAIL_PORT", "25"))
+SMTP_PASSWORD = os.environ.get("MAIL_PASSWORD", "superset")  # noqa: S105
+SMTP_MAIL_FROM = os.environ.get("MAIL_DEFAULT_SENDER", "superset@superset.com")
 # If True creates a default SSL context with ssl.Purpose.CLIENT_AUTH using the
 # default system root CA certificates.
 SMTP_SSL_SERVER_AUTH = False
+
+# Flask-AppBuilder Mail Configuration (for user registration activation emails)
+MAIL_SERVER = os.environ.get("MAIL_SERVER", "localhost")
+MAIL_PORT = int(os.environ.get("MAIL_PORT", "25"))
+MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "false").lower() == "true"
+MAIL_USE_SSL = os.environ.get("MAIL_USE_SSL", "false").lower() == "true"
+MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
+MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")  # noqa: S105
+MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "superset@superset.com")
 ENABLE_CHUNK_ENCODING = False
 
 # Whether to bump the logging level to ERROR on the flask_appbuilder package
@@ -1958,7 +1967,18 @@ TALISMAN_DEV_CONFIG = {
             "'self'",
             "'unsafe-inline'",
         ],
-        "script-src": ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        "script-src": [
+            "'self'",
+            "'unsafe-inline'",
+            "'unsafe-eval'",
+            "https://www.google.com/recaptcha/",
+            "https://www.gstatic.com/recaptcha/",
+        ],
+        "frame-src": [
+            "'self'",
+            "https://www.google.com/recaptcha/",
+            "https://recaptcha.google.com/recaptcha/",
+        ],
     },
     "content_security_policy_nonce_in": ["script-src"],
     "force_https": False,

@@ -477,7 +477,13 @@ def cached_common_bootstrap_data(  # pylint: disable=unused-argument
     auth_type = app.config["AUTH_TYPE"]
     auth_user_registration = app.config["AUTH_USER_REGISTRATION"]
     frontend_config["AUTH_USER_REGISTRATION"] = auth_user_registration
-    should_show_recaptcha = auth_user_registration and (auth_type != AUTH_OAUTH)
+    # Only show RECAPTCHA if both keys are configured (not None or empty)
+    should_show_recaptcha = (
+        auth_user_registration
+        and (auth_type != AUTH_OAUTH)
+        and bool(app.config.get("RECAPTCHA_PUBLIC_KEY"))
+        and bool(app.config.get("RECAPTCHA_PRIVATE_KEY"))
+    )
 
     if auth_user_registration:
         frontend_config["AUTH_USER_REGISTRATION_ROLE"] = app.config[
