@@ -199,7 +199,7 @@ export default function Login() {
         )}
 
         {/* Show OAuth provider buttons when AUTH_TYPE is AuthDB/LDAP and providers exist */}
-        {(authType === AuthType.AuthDB || authType === AuthType.AuthLDAP || authType === AuthType.AuthOauth) &&
+        {(authType === AuthType.AuthDB || authType === AuthType.AuthLDAP) &&
           providers?.length > 0 && (
             <Flex justify="center" vertical gap="middle">
               <Typography.Text type="secondary" css={css`text-align: center;`}>

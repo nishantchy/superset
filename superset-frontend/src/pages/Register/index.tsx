@@ -98,6 +98,12 @@ export default function Login() {
   }
 
   const onFinish = (values: RegisterForm) => {
+    // Validate reCAPTCHA if it's configured
+    if (authRecaptchaPublicKey && !captchaResponse) {
+      alert(t('Please complete the captcha'));
+      return;
+    }
+
     setLoading(true);
     const payload = {
       username: values.username,
