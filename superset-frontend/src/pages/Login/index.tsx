@@ -106,8 +106,8 @@ export default function Login() {
 
   const authType: AuthType = bootstrapData.common.conf.AUTH_TYPE;
   const providers: Provider[] = bootstrapData.common.conf.AUTH_PROVIDERS || [];
-  const authRegistration: boolean =
-    bootstrapData.common.conf.AUTH_USER_REGISTRATION;
+  // const authRegistration: boolean =
+  // bootstrapData.common.conf.AUTH_USER_REGISTRATION;
 
   // TODO: This is a temporary solution for showing login errors after form submission.
   // Should be replaced with proper SPA-style authentication (JSON API with error responses)
@@ -279,7 +279,8 @@ export default function Login() {
                   >
                     {t('Sign in')}
                   </Button>
-                  {authRegistration && (
+                  {/* Register button hidden - only OAuth registration is enabled */}
+                  {/* {authRegistration && (
                     <Button
                       block
                       type="default"
@@ -288,7 +289,7 @@ export default function Login() {
                     >
                       {t('Register')}
                     </Button>
-                  )}
+                  )} */}
                 </Flex>
               </Form.Item>
             </Form>
