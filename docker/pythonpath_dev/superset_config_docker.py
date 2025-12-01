@@ -32,14 +32,14 @@ SECRET_KEY = os.getenv("SECRET_KEY", "superset-oauth-dev-secret-key-change-in-pr
 # HYBRID AUTHENTICATION - OAUTH + FORM-BASED LOGIN
 # ============================================================================
 
-# Use AUTH_DB to enable form-based login
-from flask_appbuilder.security.manager import AUTH_DB
+# Use AUTH_OAUTH to enable OAuth routes (required for Google login)
+from flask_appbuilder.security.manager import AUTH_OAUTH
 
-# AUTH_DB enables form-based login routes. OAuth providers are added via OAUTH_PROVIDERS config.
-AUTH_TYPE = AUTH_DB
-logger.info("Database authentication enabled - will support OAuth providers via OAUTH_PROVIDERS config")
+# AUTH_OAUTH enables OAuth routes. ENABLE_AUTH_DB = True enables form-based login alongside OAuth
+AUTH_TYPE = AUTH_OAUTH
+logger.info("OAuth authentication enabled")
 
-# ENABLE_AUTH_DB is not needed with AUTH_DB, but kept for compatibility
+# CRITICAL: Enable form-based login even with AUTH_OAUTH for hybrid authentication
 ENABLE_AUTH_DB = True
 logger.info("Database authentication enabled alongside OAuth")
 

@@ -93,7 +93,7 @@ export default function Login() {
   }, []);
 
   const loginEndpoint = useMemo(
-    () => (nextUrl ? `/login/?next=${encodeURIComponent(nextUrl)}` : '/login/'),
+    () => (nextUrl ? `/auth/login?next=${encodeURIComponent(nextUrl)}` : '/auth/login'),
     [nextUrl],
   );
 
