@@ -35,7 +35,7 @@ from flask import (
 )
 from flask_appbuilder import BaseView, Model, ModelView
 from flask_appbuilder.actions import action
-from flask_appbuilder.const import AUTH_OAUTH
+from flask_appbuilder.const import AUTH_DB, AUTH_LDAP, AUTH_OAUTH
 from flask_appbuilder.forms import DynamicForm
 from flask_appbuilder.models.sqla.filters import BaseFilter
 from flask_appbuilder.security.sqla.models import User
@@ -493,9 +493,12 @@ def cached_common_bootstrap_data(  # pylint: disable=unused-argument
         frontend_config["RECAPTCHA_PUBLIC_KEY"] = app.config["RECAPTCHA_PUBLIC_KEY"]
 
     frontend_config["AUTH_TYPE"] = auth_type
-    if auth_type == AUTH_OAUTH:
+    # Include OAuth providers if they are configured, regardless of AUTH_TYPE
+    # This allows OAuth login alongside DB/LDAP authentication
+    oauth_providers_config = app.config.get("OAUTH_PROVIDERS", [])
+    if oauth_providers_config:
         oauth_providers = []
-        for provider in appbuilder.sm.oauth_providers:
+        for provider in oauth_providers_config:
             oauth_providers.append(
                 {
                     "name": provider["name"],

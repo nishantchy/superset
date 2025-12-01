@@ -105,7 +105,7 @@ export default function Login() {
   };
 
   const authType: AuthType = bootstrapData.common.conf.AUTH_TYPE;
-  const providers: Provider[] = bootstrapData.common.conf.AUTH_PROVIDERS;
+  const providers: Provider[] = bootstrapData.common.conf.AUTH_PROVIDERS || [];
   const authRegistration: boolean =
     bootstrapData.common.conf.AUTH_USER_REGISTRATION;
 
@@ -198,7 +198,37 @@ export default function Login() {
           </Flex>
         )}
 
-        {(authType === AuthType.AuthDB || authType === AuthType.AuthLDAP) && (
+        {/* Show OAuth provider buttons when AUTH_TYPE is AuthDB/LDAP and providers exist */}
+        {(authType === AuthType.AuthDB || authType === AuthType.AuthLDAP || authType === AuthType.AuthOauth) &&
+          providers?.length > 0 && (
+            <Flex justify="center" vertical gap="middle">
+              <Typography.Text type="secondary" css={css`text-align: center;`}>
+                {t('Sign in with')}
+              </Typography.Text>
+              <Form layout="vertical" requiredMark="optional" form={form}>
+                {providers.map((provider: OAuthProvider) => (
+                  <Form.Item<LoginForm> key={provider.name}>
+                    <Button
+                      href={buildProviderLoginUrl(provider.name)}
+                      block
+                      iconPosition="start"
+                      icon={getAuthIconElement(provider.name)}
+                    >
+                      {capitalize(provider.name)}
+                    </Button>
+                  </Form.Item>
+                ))}
+              </Form>
+              <Typography.Text
+                type="secondary"
+                css={css`text-align: center; margin: 16px 0 8px;`}
+              >
+                {t('Or')}
+              </Typography.Text>
+            </Flex>
+          )}
+
+        {(authType === AuthType.AuthDB || authType === AuthType.AuthLDAP || authType === AuthType.AuthOauth) && (
           <Flex justify="center" vertical gap="middle">
             <Typography.Text type="secondary">
               {t('Enter your login and password below:')}

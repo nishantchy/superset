@@ -1,12 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(find:*)",
-      "Bash(python3:*)",
+      "Bash(docker compose:*)",
       "Bash(docker-compose:*)",
-      "Bash(docker restart:*)",
       "Bash(docker logs:*)",
-      "Bash(docker exec:*)"
+      "Bash(curl:*)",
+      "Bash(docker ps:*)",
+      "Bash(username)",
+      "Bash(password)",
+      "Bash(Sign in \")"
     ],
     "deny": [],
     "ask": []
