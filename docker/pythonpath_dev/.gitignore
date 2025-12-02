@@ -23,3 +23,6 @@
 !superset_config_docker.py
 !superset_config_docker_light.py
 !superset_config_local.example
+# Custom hybrid authentication files
+!superset_custom_security.py
+!hybrid_auth_blueprint.py
