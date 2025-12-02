@@ -1,0 +1,164 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+# ============================================================================
+# PRODUCTION DOCKER COMPOSE CONFIGURATION
+# ============================================================================
+# This file is for production deployment on the server
+# - Uses server's PostgreSQL (NOT container database)
+# - Uses server's Redis (or container Redis)
+# - See docker/.env.prod for all configuration variables
+#
+# Usage:
+#   docker-compose -f docker-compose.prod.yml up -d
+#
+# ============================================================================
+
+x-superset-volumes: &superset-volumes
+  - ./docker:/app/docker
+  - superset_home:/app/superset_home
+
+x-common-build: &common-build
+  context: .
+  target: dev
+  cache_from:
+    - apache/superset-cache:3.10-slim-trixie
+
+services:
+  # ============================================================================
+  # REDIS SERVICE (Optional - can use server's Redis instead)
+  # ============================================================================
+  # Comment this out if using server's Redis
+  redis:
+    image: redis:7
+    container_name: superset_cache
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+  # ============================================================================
+  # DATABASE SERVICE REMOVED
+  # ============================================================================
+  # Superset uses server's PostgreSQL (indexpress's existing database)
+  # Configuration in docker/.env.prod:
+  #   DATABASE_HOST=
+  #   DATABASE_USER=
+  #   DATABASE_PASSWORD=
+  #   DATABASE_DB=superset
+  # ============================================================================
+
+  # ============================================================================
+  # SUPERSET INITIALIZATION SERVICE
+  # ============================================================================
+  superset-init:
+    container_name: superset_init
+    build:
+      <<: *common-build
+    command: ["/app/docker/docker-init.sh"]
+    env_file:
+      - path: docker/.env.prod
+        required: true
+      - path: docker/.env-local # optional override
+        required: false
+    depends_on:
+      redis:
+        condition: service_started
+    user: "root"
+    volumes: *superset-volumes
+    healthcheck:
+      disable: true
+
+  # ============================================================================
+  # SUPERSET WEB APPLICATION
+  # ============================================================================
+  superset:
+    env_file:
+      - path: docker/.env.prod # Production environment
+        required: true
+      - path: docker/.env-local # optional override
+        required: false
+    build:
+      <<: *common-build
+    container_name: superset_app
+    command: ["/app/docker/docker-bootstrap.sh", "app-gunicorn"]
+    user: "root"
+    restart: unless-stopped
+    ports:
+      - 8088:8088
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+    volumes: *superset-volumes
+
+  # ============================================================================
+  # SUPERSET CELERY WORKER
+  # ============================================================================
+  # Handles async tasks (emails, exports, etc.)
+  superset-worker:
+    build:
+      <<: *common-build
+    container_name: superset_worker
+    command: ["/app/docker/docker-bootstrap.sh", "worker"]
+    env_file:
+      - path: docker/.env.prod # Production environment
+        required: true
+      - path: docker/.env-local # optional override
+        required: false
+    restart: unless-stopped
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+    user: "root"
+    volumes: *superset-volumes
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "celery -A superset.tasks.celery_app:app inspect ping -d celery@$$HOSTNAME",
+        ]
+
+  # ============================================================================
+  # SUPERSET CELERY BEAT SCHEDULER
+  # ============================================================================
+  # Handles scheduled tasks
+  superset-worker-beat:
+    build:
+      <<: *common-build
+    container_name: superset_worker_beat
+    command: ["/app/docker/docker-bootstrap.sh", "beat"]
+    env_file:
+      - path: docker/.env.prod # Production environment
+        required: true
+      - path: docker/.env-local # optional override
+        required: false
+    restart: unless-stopped
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+    user: "root"
+    volumes: *superset-volumes
+    healthcheck:
+      disable: true
+
+# ============================================================================
+# VOLUMES
+# ============================================================================
+volumes:
+  superset_home:
+    external: false
+  redis:
+    external: false
